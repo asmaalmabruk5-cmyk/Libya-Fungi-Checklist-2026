@@ -1,38 +1,118 @@
-
 import streamlit as st
 import pandas as pd
 
 st.set_page_config(
-    page_title="Libya Fungi Checklist",
+    page_title="Fungi of Libya — Checklist",
     page_icon="🍄",
     layout="wide",
 )
 
+# الهوية البصرية: أخضر داكن، خلفية كريمية منقطة، وبطاقات إحصائية
 st.markdown(
     """
     <style>
-        .main-header {
-            padding: 0.75rem 0 0.5rem 0;
-            border-bottom: 1px solid #e5e7eb;
-            margin-bottom: 1rem;
+        .stApp {
+            background-color: #fbf7ef;
+            background-image: radial-gradient(#dfd6c3 1px, transparent 1px);
+            background-size: 22px 22px;
         }
-        .meta-note {
-            color: #4b5563;
-            font-size: 0.92rem;
+        .hero-box {
+            background-color: #163d2d;
+            color: #f7f4ec;
+            padding: 2.2rem 2.4rem;
+            border-radius: 6px;
+            margin-bottom: 1.4rem;
+        }
+        .hero-box h1 {
+            color: #ffffff;
+            font-size: 2.4rem;
+            margin: 0 0 0.5rem 0;
+            font-weight: 700;
+        }
+        .hero-box p {
+            color: #dce6e0;
+            font-size: 1.05rem;
+            margin: 0;
+            max-width: 78ch;
+            line-height: 1.6;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.6rem;
+        }
+        .stat-card {
+            background-color: #163d2d;
+            color: #f7f4ec;
+            padding: 1.3rem 1.4rem;
+            border-radius: 10px;
+        }
+        .stat-num {
+            color: #e4a93b;
+            font-size: 2.3rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 0.45rem;
+        }
+        .stat-title {
+            font-size: 1.02rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+        .stat-sub {
+            color: #c8d6ce;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+# الترويسة المستقلة باسمكِ
 st.markdown(
     """
-    <div class="main-header">
-        <h2>Search the Checklist — Fungi of Libya</h2>
-        <p class="meta-note">
-            Prepared &amp; maintained by <strong>Asmaa A. Abdulsayed</strong> (أسماء المبروك عبد السيد) ·
-            Independent reference portal
+    <div class="hero-box">
+        <h1>Fungi of Libya</h1>
+        <p>
+            Every name in the updated checklist of Libyan fungi by <strong>Asmaa A. Abdulsayed</strong>
+            (أسماء المبروك عبد السيد), 2026. Independent reference portal — separate from Egypt.
         </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# البطاقات الإحصائية الأربع
+st.markdown(
+    """
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num">716</div>
+            <div class="stat-title">names in the checklist</div>
+            <div class="stat-sub">Audited baseline &amp; literature records</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">588</div>
+            <div class="stat-title">species after checking</div>
+            <div class="stat-sub">Fungi &amp; chromistan analogues after taxonomic review</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">174</div>
+            <div class="stat-title">name changes</div>
+            <div class="stat-sub">Synonyms &amp; spelling corrections</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">18</div>
+            <div class="stat-title">records excluded</div>
+            <div class="stat-sub">Out-of-scope or non-name entries</div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -66,7 +146,7 @@ def load_excel(file_or_path) -> pd.DataFrame:
 
 default_file = "Libya_Fungi_Checklist.xlsx"
 uploaded_file = st.file_uploader(
-    "Upload audited Excel file (.xlsx) — or keep Libya_Fungi_Checklist.xlsx in the repo",
+    "Upload audited Excel file (.xlsx) — or keep Libya_Fungi_Checklist.xlsx in the repository root",
     type=["xlsx", "xls"],
 )
 
@@ -77,7 +157,7 @@ try:
         df = load_excel(default_file)
 except Exception as e:
     st.error(f"تعذّر قراءة ملف الإكسل: {e}")
-    st.info("ارفعي ملف الإكسل باسم Libya_Fungi_Checklist.xlsx في المستودع أو ارفعيه من الأعلى.")
+    st.info("ارفعي ملف الإكسل المدقق إلى المستودع باسم Libya_Fungi_Checklist.xlsx أو ارفعيه من الأداة أعلاه.")
     st.stop()
 
 col_name = find_column(df, "name")
@@ -87,10 +167,12 @@ col_source = find_column(df, "source")
 col_host = find_column(df, "host")
 col_locality = find_column(df, "locality")
 
+st.subheader("Search the checklist")
+
 c1, c2 = st.columns([3, 1])
 with c1:
     query = st.text_input(
-        "Search (multi-word supported: name, synonym, host, locality)",
+        "Search (multi-word: name, synonym, host, locality)",
         placeholder="مثال: Alternaria   أو   Morchella Tripoli   أو   Citrullus",
     )
 with c2:
@@ -135,10 +217,7 @@ if terms:
         mask &= combined_text.str.contains(term, regex=False)
     filtered = filtered[mask]
 
-m1, m2, m3 = st.columns(3)
-m1.metric("Total records in file", len(df))
-m2.metric("Matching records", len(filtered))
-m3.metric("Search terms", len(terms))
+st.caption(f"Showing {len(filtered)} of {len(df)} records")
 
 if filtered.empty:
     st.warning("No name matches your search.")
