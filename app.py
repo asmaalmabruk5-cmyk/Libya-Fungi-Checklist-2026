@@ -7,7 +7,6 @@ st.set_page_config(
     layout="wide",
 )
 
-# الهوية البصرية: أخضر داكن، خلفية كريمية منقطة، وبطاقات إحصائية
 st.markdown(
     """
     <style>
@@ -75,21 +74,19 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# الترويسة المستقلة باسمكِ
 st.markdown(
     """
     <div class="hero-box">
         <h1>Fungi of Libya</h1>
         <p>
             Every name in the updated checklist of Libyan fungi by <strong>Asmaa A. Abdulsayed</strong>
-            (أسماء المبروك عبد السيد), 2026. Independent reference portal — separate from Egypt.
+            (<span dir="rtl">أسماء المبروك عبد السيد</span>), 2026. Independent reference portal.
         </p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# البطاقات الإحصائية الأربع
 st.markdown(
     """
     <div class="stats-grid">
@@ -138,26 +135,25 @@ def find_column(df: pd.DataFrame, key: str):
 
 
 @st.cache_data
-def load_excel(file_or_path) -> pd.DataFrame:
-    df = pd.read_excel(file_or_path)
+def load_data(file_or_path, is_csv: bool = False) -> pd.DataFrame:
+    df = pd.read_csv(file_or_path) if is_csv else pd.read_excel(file_or_path)
     df.columns = [str(c).strip() for c in df.columns]
     return df
 
 
-default_file = "Libya_Fungi_Checklist.xlsx"
+default_csv = "Libya_fungi_checklist_name_check.csv"
 uploaded_file = st.file_uploader(
-    "Upload audited Excel file (.xlsx) — or keep Libya_Fungi_Checklist.xlsx in the repository root",
-    type=["xlsx", "xls"],
+    "Upload audited file (.csv / .xlsx) — optional if CSV is in the repo",
+    type=["csv", "xlsx", "xls"],
 )
 
 try:
     if uploaded_file is not None:
-        df = load_excel(uploaded_file)
+        df = load_data(uploaded_file, is_csv=uploaded_file.name.lower().endswith(".csv"))
     else:
-        df = load_excel(default_file)
+        df = load_data(default_csv, is_csv=True)
 except Exception as e:
-    st.error(f"تعذّر قراءة ملف الإكسل: {e}")
-    st.info("ارفعي ملف الإكسل المدقق إلى المستودع باسم Libya_Fungi_Checklist.xlsx أو ارفعيه من الأداة أعلاه.")
+    st.error(f"تعذّر قراءة الملف: {e}")
     st.stop()
 
 col_name = find_column(df, "name")
